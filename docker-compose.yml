@@ -1,0 +1,37 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        BASE_IMAGE: ghcr.io/syntaxweb/php-base:8.3-alpine
+    container_name: GESTAO_SISTEMAS
+    volumes:
+      - ./:/var/www/html
+    ports:
+      - "8096:8000"
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      DB_CONNECTION: mysql
+      DB_HOST: host.docker.internal
+      DB_PORT: 3306
+      DB_DATABASE: gestao_sistemas
+      DB_USERNAME: root
+      DB_PASSWORD: root
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin_gestao
+    restart: always
+    ports:
+      - "8093:80"
+    environment:
+      PMA_HOST: host.docker.internal
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: root
+      UPLOAD_LIMIT: 50M
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
